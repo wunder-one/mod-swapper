@@ -6,7 +6,11 @@ from typing import Iterable, Literal, TypedDict
 from storage.blob_store import BlobStore
 from config.manifest import Manifest, ManifestEntry
 from constants import PROFILES_SNAPSHOT_DIR
-from functions.manifest import load_global_manifest, load_profile_manifest
+from functions.manifest import (
+    create_filename_hash_dict,
+    load_global_manifest,
+    load_profile_manifest,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -71,13 +75,17 @@ def _entry_version(entry: ManifestEntry) -> str | None:
 
 
 def build_cleanup_groups(
-    manifest: Manifest, referenced: set[str]
+    manifest: Manifest, referenced: set[str], filename_hash_dict=None
 ) -> list[CleanupGroup]:
     """Group every blob in the global manifest into cleanup groups.
 
     A blob's disposition depends solely on whether any profile manifest
     references it. Groups that contain nothing to delete are omitted.
+
+    ``filename_hash_dict`` (hash -> filename, from profile manifests) provides a
+    friendlier display name for entries whose own filename is missing.
     """
+    filename_hash_dict = filename_hash_dict or {}
     versioned: dict[str, CleanupGroup] = {}
     unversioned: dict[str, CleanupGroup] = {}
 
@@ -119,13 +127,14 @@ def build_cleanup_groups(
             else:
                 group["keep_count"] += 1
         else:
-            filename = entry.get("filename") or hash
-            key = f"file:{filename}"
+            filename = entry.get("filename") or filename_hash_dict.get(hash)
+            name = filename or f"Unknown file ({hash[:8]})"
+            key = f"file:{name}"
             group = unversioned.get(key)
             if group is None:
                 group = CleanupGroup(
                     key=key,
-                    name=filename,
+                    name=name,
                     author=None,
                     has_version_info=False,
                     items=[],
@@ -166,7 +175,8 @@ def compute_cleanup_groups() -> list[CleanupGroup]:
     """Build cleanup groups from the current global manifest and profiles."""
     manifest: Manifest = load_global_manifest()
     referenced = collect_referenced_hashes()
-    return build_cleanup_groups(manifest, referenced)
+    filename_hash_dict = create_filename_hash_dict()
+    return build_cleanup_groups(manifest, referenced, filename_hash_dict)
 
 
 def delete_unused_blobs(

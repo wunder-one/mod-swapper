@@ -153,12 +153,21 @@ class TestBuildCleanupGroups:
         assert group["delete_size"] == 200
         assert group["delete_hashes"] == ["hash-2", "hash-3"]
 
-    def test_falls_back_to_hash_when_filename_missing(self):
-        manifest = {"version": 1, "entries": {"abcd1234": _entry(filename=None)}}
+    def test_falls_back_to_unknown_label_when_filename_missing(self):
+        manifest = {"version": 1, "entries": {"abcd1234rest": _entry(filename=None)}}
 
         groups = build_cleanup_groups(manifest, referenced=set())
 
-        assert groups[0]["name"] == "abcd1234"
+        assert groups[0]["name"] == "Unknown file (abcd1234)"
+
+    def test_filename_lookup_from_profiles_used_when_entry_name_missing(self):
+        manifest = {"version": 1, "entries": {"abcd1234rest": _entry(filename=None)}}
+
+        groups = build_cleanup_groups(
+            manifest, referenced=set(), filename_hash_dict={"abcd1234rest": "Nice Name.pak"}
+        )
+
+        assert groups[0]["name"] == "Nice Name.pak"
 
     def test_groups_without_deletes_are_excluded(self):
         manifest = {
