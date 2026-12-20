@@ -34,10 +34,12 @@ _MONO_FAMILY = {
 
 
 def _fmt_size(size: int) -> str:
-    if size >= 1_000_000:
-        return f"{size / 1_000_000:.1f} MB"
-    if size >= 1_000:
-        return f"{size / 1_000:.0f} KB"
+    if size >= 1_073_741_824:
+        return f"{size / 1_073_741_824:.2f} GB"
+    if size >= 1_048_576:
+        return f"{size / 1_048_576:.1f} MB"
+    if size >= 1_024:
+        return f"{size / 1_024:.1f} KB"
     return f"{size} B"
 
 
@@ -301,7 +303,6 @@ class CleanupDialog(customtkinter.CTkToplevel):
                 else:
                     value = self._file_count_text(group["delete_count"])
                 self._write_labeled_line("delete", value)
-        writer.insert("end", "\n")
 
     @staticmethod
     def _file_count_text(count: int) -> str:
