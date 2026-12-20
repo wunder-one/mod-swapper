@@ -117,9 +117,14 @@ class CleanupDialog(customtkinter.CTkToplevel):
         base_font = tkfont.Font(family=_MONO_FAMILY, size=12)
         italic_font = base_font.copy()
         italic_font.configure(slant="italic")
-        self.blob_list.tag_configure("keep", foreground=_KEEP_COLOR)
-        self.blob_list.tag_configure("delete", foreground=_DELETE_COLOR)
-        self.blob_list.tag_configure("italic", font=italic_font)
+        # customtkinter's CTkTextbox (5.2.x) has no tag_configure; configure the
+        # tags on the underlying tk.Text it wraps. Tk colors can't use CTk's
+        # (light, dark) tuples, so resolve against the current appearance mode.
+        index = 1 if customtkinter.get_appearance_mode().lower() == "dark" else 0
+        text_widget = self.blob_list._textbox
+        text_widget.tag_configure("keep", foreground=_KEEP_COLOR[index])
+        text_widget.tag_configure("delete", foreground=_DELETE_COLOR[index])
+        text_widget.tag_configure("italic", font=italic_font)
 
     def _reapply_windows_titlebar(self) -> None:
         if not self.winfo_exists():

@@ -115,9 +115,24 @@ def update_manifest(
                 mod_name = mod_metadata.get("name")
             else:
                 mod_name = file.parent.name + file.name
+            logger.debug(
+                "Manifest scan %d/%d: %s (cataloged)", index, total, mod_name
+            )
             report(f"Scanning {mod_name}...", progress=progress)
         else:
             filename = filename_hash_dict.get(hash)
+            # Report before extraction: running Divine on a new blob can take
+            # seconds, and the user otherwise sees no activity.
+            report(
+                f"Reading version info from {filename or hash}...",
+                progress=progress,
+            )
+            logger.debug(
+                "Manifest scan %d/%d: extracting metadata from %s",
+                index,
+                total,
+                filename or hash,
+            )
             mod_metadata = read_mod_metadata(file)
             if mod_metadata:
                 mod_name = mod_metadata.get("name")
