@@ -383,7 +383,7 @@ class ButtonBar(customtkinter.CTkFrame):
     def __init__(self, master: App) -> None:
         super().__init__(master)
         self._app: App = master
-        self.grid_columnconfigure(5, weight=1)
+        self.grid_columnconfigure(3, weight=1)
 
         self.new_profile_button = customtkinter.CTkButton(
             self, text="New Profile", command=self._app.new_profile_callback, width=100
@@ -409,7 +409,10 @@ class ButtonBar(customtkinter.CTkFrame):
         self.update_button.grid(row=0, column=3, padx=(0, 6), pady=6, sticky="e")
 
         self.cleanup_button = customtkinter.CTkButton(
-            self, text="Clean Blobs", command=self._app.open_cleanup_dialog, width=100
+            self,
+            text="Clean Mod Storage",
+            command=self._app.open_cleanup_dialog,
+            width=120,
         )
         self.cleanup_button.grid(row=0, column=4, padx=(0, 6), pady=6, sticky="e")
 
