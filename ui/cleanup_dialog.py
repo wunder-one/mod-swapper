@@ -92,6 +92,7 @@ class CleanupDialog(customtkinter.CTkToplevel):
         self.status_progressbar = customtkinter.CTkProgressBar(self.status_frame)
         self.status_progressbar.grid(row=1, column=0, padx=20, pady=(6, 0), sticky="ew")
         self.status_progressbar.set(0)
+        self._default_progress_color = self.status_progressbar.cget("progress_color")
 
         self.status_label = customtkinter.CTkLabel(
             self.status_frame,
@@ -198,6 +199,7 @@ class CleanupDialog(customtkinter.CTkToplevel):
     # --- phase 1: catalog scan --------------------------------------------
 
     def _start_scan(self) -> None:
+        self.status_progressbar.configure(progress_color=self._default_progress_color)
         self._set_phase("Scanning mods for version information...")
         self._report_progress("Scanning blob store...", progress=0.0)
         self._app.set_busy(True)
@@ -381,6 +383,7 @@ class CleanupDialog(customtkinter.CTkToplevel):
                         message += (
                             f" {skipped} file(s) kept: a profile now uses them."
                         )
+                    self.status_progressbar.configure(progress_color=_KEEP_COLOR)
                     self._set_phase("Complete — blob store cleaned up")
                     self._report_progress(message)
                     self._finish_worker()
