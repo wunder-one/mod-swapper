@@ -50,10 +50,10 @@ class App(customtkinter.CTk):
 
         if "winfo_x" in window_geometry and "winfo_y" in window_geometry:
             self.geometry(
-                f"{220 * 3}x{52 + 96 * (no_of_rows + 1)}+{window_geometry['winfo_x']}+{window_geometry['winfo_y']}"
+                f"{240 * 3}x{52 + 96 * (no_of_rows + 1)}+{window_geometry['winfo_x']}+{window_geometry['winfo_y']}"
             )
         else:
-            self.geometry(f"{190 * 3}x{52 + 96 * (no_of_rows + 1)}")
+            self.geometry(f"{240 * 3}x{52 + 96 * (no_of_rows + 1)}")
 
         self.grid_columnconfigure((0, 1, 2), weight=1)
         # Keep row 1 height when the bar is grid_removed so profile tiles do not jump.
