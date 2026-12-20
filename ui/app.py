@@ -10,6 +10,7 @@ from ui.settings import SettingsWindow
 from ui.update_dialog import UpdateDialog
 from ui.overwrite_dialog import OverwriteDialog
 from ui.delete_dialog import DeleteDialog
+from ui.cleanup_dialog import CleanupDialog
 from config.profile_state import ProfileState
 from config.user_settings import UserSettings
 from storage.blob_store import BlobStore
@@ -77,6 +78,7 @@ class App(customtkinter.CTk):
         self.overwrite_dialog: OverwriteDialog | None = None
         self.delete_dialog: DeleteDialog | None = None
         self.update_dialog: UpdateDialog | None = None
+        self.cleanup_dialog: CleanupDialog | None = None
 
         self.protocol("WM_DELETE_WINDOW", self.on_close)
 
@@ -114,6 +116,7 @@ class App(customtkinter.CTk):
             self.button_bar.overwrite_button,
             self.button_bar.delete_button,
             self.button_bar.update_button,
+            self.button_bar.cleanup_button,
             self.button_bar.settings_button,
         ):
             btn.configure(state=bar_state)
@@ -193,6 +196,16 @@ class App(customtkinter.CTk):
             window.bind("<Map>", lambda event: window.focus())
         else:
             self.update_dialog.focus()
+
+    def open_cleanup_dialog(self):
+        if self._busy:
+            return
+        if self.cleanup_dialog is None or not self.cleanup_dialog.winfo_exists():
+            window = CleanupDialog(self)
+            self.cleanup_dialog = window
+            window.bind("<Map>", lambda event: window.focus())
+        else:
+            self.cleanup_dialog.focus()
 
     def open_overwrite_dialog(self):
         if self._busy:
@@ -370,7 +383,7 @@ class ButtonBar(customtkinter.CTkFrame):
     def __init__(self, master: App) -> None:
         super().__init__(master)
         self._app: App = master
-        self.grid_columnconfigure(3, weight=1)
+        self.grid_columnconfigure(5, weight=1)
 
         self.new_profile_button = customtkinter.CTkButton(
             self, text="New Profile", command=self._app.new_profile_callback, width=100
@@ -395,7 +408,12 @@ class ButtonBar(customtkinter.CTkFrame):
         )
         self.update_button.grid(row=0, column=3, padx=(0, 6), pady=6, sticky="e")
 
+        self.cleanup_button = customtkinter.CTkButton(
+            self, text="Clean Blobs", command=self._app.open_cleanup_dialog, width=100
+        )
+        self.cleanup_button.grid(row=0, column=4, padx=(0, 6), pady=6, sticky="e")
+
         self.settings_button = customtkinter.CTkButton(
             self, text="Settings", command=self._app.open_settings_window, width=100
         )
-        self.settings_button.grid(row=0, column=4, padx=(0, 6), pady=6, sticky="e")
+        self.settings_button.grid(row=0, column=5, padx=(0, 6), pady=6, sticky="e")

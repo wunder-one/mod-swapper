@@ -158,3 +158,23 @@ class BlobStore:
 
     def has_blob(self, file_hash: str) -> bool:
         return self._blob_path(file_hash).exists()
+
+    def delete_blob(self, file_hash: str) -> bool:
+        """Delete the blob for ``file_hash`` from the store.
+
+        Prunes the now-empty shard directory. Does not touch the hash cache,
+        which is keyed by source path; ``store_file`` re-verifies blob
+        existence on cache hits, so stale cache entries stay harmless.
+
+        Returns:
+            True when a blob file was deleted, False when none existed.
+        """
+        blob_path = self._blob_path(file_hash)
+        if not blob_path.exists():
+            return False
+        blob_path.unlink()
+        try:
+            blob_path.parent.rmdir()
+        except OSError:
+            logger.debug("Shard dir %s not empty, keeping it.", blob_path.parent)
+        return True
